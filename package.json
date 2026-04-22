@@ -1,0 +1,19 @@
+{
+  "name": "playwright-curso-branch4",
+  "version": "1.0.0",
+  "description": "Framework base POM con Playwright y Allure para el trabajo final",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:chrome": "playwright test --project=chrome",
+    "report": "playwright show-report",
+    "allure:generate": "npx allure generate ./allure-results --clean -o ./allure-report",
+    "allure:open": "npx allure open ./allure-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "allure-commandline": "^2.38.1",
+    "allure-playwright": "^3.4.1"
+  }
+}
