@@ -1,2 +1,2 @@
 # practica7allure
-practica7
+practica con helpers, pages, data, pruebas de otros modulos.
