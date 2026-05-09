@@ -24,10 +24,17 @@ class DirectoryPage {
     await expect(this.searchButton).toBeVisible();
   }
 
-  async fillEmployeeName(name) {
-    await expect(this.employeeNameInput).toBeVisible();
-    await this.employeeNameInput.fill(name);
-  }
+async fillEmployeeName(name) {
+  await expect(this.employeeNameInput).toBeVisible();
+  await this.employeeNameInput.click();
+  await this.employeeNameInput.clear();
+  // Escribe más parecido a una persona
+  await this.employeeNameInput.pressSequentially(name, { delay: 100 });
+  const option = this.page.getByRole('option').filter({ hasText: name }).first();
+  await expect(option).toBeVisible({ timeout: 10000 });
+  await option.click();
+  await expect(this.employeeNameInput).toHaveValue(name);
+}
 
   async selectDropdownOption(dropdown, optionText) {
     await expect(dropdown).toBeVisible();
@@ -44,10 +51,16 @@ class DirectoryPage {
   }
 
   async clickSearch() {
-    await expect(this.searchButton).toBeVisible();
-    await this.searchButton.click();
-    await this.page.waitForLoadState('networkidle');
-  }
+  await expect(this.searchButton).toBeVisible();
+  await expect(this.searchButton).toBeEnabled();
+
+  await this.searchButton.click();
+
+  await Promise.race([
+    this.resultCards.first().waitFor({ state: 'visible', timeout: 10000 }),
+    this.noRecordsMessage.waitFor({ state: 'visible', timeout: 10000 })
+  ]);
+}
 
   async clickReset() {
     await expect(this.resetButton).toBeVisible();

@@ -2,7 +2,9 @@ const { test, expect } = require('@playwright/test');
 const LoginPage = require('../pages/LoginPage');
 const DirectoryPage = require('../pages/DirectoryPage');
 const PimPage = require('../pages/PimPage');
+
 const { directoryData } = require('../data/directoryData');
+const employees = require('../data/employees.json');
 const { createEmployee } = require('../helpers/employeeDataHelper');
 
 test.describe('Directory Module', () => {
@@ -55,9 +57,6 @@ test.describe('Directory Module', () => {
     const expectedCount = await directoryPage.getResultCounterNumber();
     const visibleCards = await directoryPage.getVisibleCardsCount();
 
-    console.log('Registros que indica la UI:', expectedCount);
-    console.log('Tarjetas visibles en pantalla:', visibleCards);
-
     expect(expectedCount).toBeGreaterThan(0);
     expect(visibleCards).toBeGreaterThan(0);
     expect(expectedCount).toBeGreaterThanOrEqual(visibleCards);
@@ -94,26 +93,32 @@ test.describe('Directory Module', () => {
     expect(visibleCards).toBeGreaterThan(0);
   });
 
-  test('Buscar empleado recién creado en Directory', async ({ page }) => {
+  test('Crear 3 empleados y buscar uno en Directory', async ({ page }) => {
     const pimPage = new PimPage(page);
+    const createdEmployees = [];
 
-    const employee = await createEmployee(pimPage);
+    for (const employeeData of employees) {
+      const employee = await createEmployee(pimPage, employeeData);
+      createdEmployees.push(employee);
+    }
+
+    const employeeToSearch = createdEmployees[1];
 
     await directoryPage.openFromMenu();
 
     await directoryPage.searchDirectory({
-      name: employee.fullName
+      name: employeeToSearch.fullName
     });
 
     const cards = await directoryPage.resultCards.allTextContents();
 
-    console.log('Empleado creado:', employee.fullName);
+    console.log('Empleado buscado:', employeeToSearch.fullName);
     console.log('Resultados encontrados:', cards);
 
     expect(cards.length).toBeGreaterThan(0);
 
     const found = cards.some(card =>
-      card.toLowerCase().includes(employee.fullName.toLowerCase())
+      card.toLowerCase().includes(employeeToSearch.fullName.toLowerCase())
     );
 
     expect(found).toBeTruthy();

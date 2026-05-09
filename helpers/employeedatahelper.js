@@ -1,20 +1,20 @@
-async function createEmployee(pimPage) {
-  const firstName = 'Manuel';
-  const middleName = 'Del Valle';
-  const lastName = 'Marin' + Date.now(); // evita duplicados
-
-  const fullName = `${firstName} ${middleName} ${lastName}`;
-
+async function createEmployee(pimPage, employeeData) {
   await pimPage.openFromMenu();
+
   await pimPage.clickAddEmployee();
-  await pimPage.createEmployee(firstName, middleName, lastName);
+
+  await pimPage.createEmployee(
+    employeeData.firstName,
+    employeeData.middleName,
+    employeeData.lastName
+  );
 
   return {
-    firstName,
-    middleName,
-    lastName,
-    fullName
+    fullName: `${employeeData.firstName} ${employeeData.middleName} ${employeeData.lastName}`,
+    ...employeeData
   };
 }
 
-module.exports = { createEmployee };
+module.exports = {
+  createEmployee
+};
